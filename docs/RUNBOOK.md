@@ -47,5 +47,8 @@ Drive Safari in the Simulator window while the throttle runs.
 - A `--url` pass means only that WebKit logged no page-process termination. The testbed cannot tell whether the page drew.
 - With a backend that needs a session, a load can "pass" on a login page. Use `--ready` with a selector that only the
   real app has, and `--first` to open the login link.
-- `navigator.hardwareConcurrency` is 8 in the simulator and 4 on the device.
+- With Xcode 16.4 (GitHub `macos-15`) screenshots are stored unrotated, 1536x2048, although the page is laid out at
+  1024x698. With Xcode 26.6 they are 2048x1536.
+- `navigator.hardwareConcurrency` follows the host: 8 on the development machine, 4 on a GitHub `macos-15` runner,
+  4 on the device.
 - Other booted simulators are not touched, but they compete for CPU.
