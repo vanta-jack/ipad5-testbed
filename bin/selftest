@@ -1,10 +1,22 @@
 #!/bin/bash
-# Proves the grader on this machine: a trivial page must pass and a page killed by the memory ceiling must be reported killed.
+# Proves the grader on this machine: a trivial page must pass, a page killed by the memory ceiling must be reported
+# killed, and a page behind a login must pass through --first and --proxy and error without them.
 #   usage: bin/selftest [out dir]
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$ROOT/runs/selftest}"
 verdict() { node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1]+"/results.json")).loads[0].verdict)' "$1" 2>/dev/null; }
+
+# The page only draws #signed-in when the proxied backend has a session, which --first creates.
+node "$ROOT/selftest/backend.mjs" 13902 & backend=$!
+trap 'kill "$backend" 2>/dev/null' EXIT
+(cd "$ROOT" && bin/ipad5-test --dir selftest/session --proxy /api=http://127.0.0.1:13902 --first '/login#token=wrong' \
+  --ready "#signed-in" --watch 5 --out "$OUT/no-session"); no_session_exit=$?
+(cd "$ROOT" && bin/ipad5-test --dir selftest/session --proxy /api=http://127.0.0.1:13902 --first '/login#token=selftest-token' \
+  --ready "#signed-in" --ls selftest=1 --reps 2 --watch 5 --out "$OUT/session"); session_exit=$?
+# Same again with the first open of every navigation lost, leaving Safari on its start page: the retry must recover.
+(cd "$ROOT" && IPAD5_SELFTEST_DROP_FIRST_OPEN=1 bin/ipad5-test --dir selftest/session --proxy /api=http://127.0.0.1:13902 \
+  --first '/login#token=selftest-token' --ready "#signed-in" --watch 5 --out "$OUT/retry"); retry_exit=$?
 
 "$ROOT/bin/ipad5-test" --dir "$ROOT/selftest/ok" --ready "#ok" --watch 10 --out "$OUT/ok"; ok_exit=$?
 "$ROOT/bin/ipad5-test" --dir "$ROOT/selftest/hog" --mem 300 --watch 20 --out "$OUT/hog"; hog_exit=$?
@@ -12,5 +24,8 @@ verdict() { node -e 'console.log(JSON.parse(require("fs").readFileSync(process.a
 status=0
 [ "$ok_exit" = 0 ] && [ "$(verdict "$OUT/ok")" = pass ] || { echo "selftest: trivial page did not pass (exit $ok_exit)"; status=1; }
 [ "$hog_exit" = 1 ] && [ "$(verdict "$OUT/hog")" = killed ] || { echo "selftest: killed page was not reported killed (exit $hog_exit)"; status=1; }
-[ "$status" = 0 ] && echo "selftest: ok (pass detected, kill detected)"
+[ "$session_exit" = 0 ] && [ "$(verdict "$OUT/session")" = pass ] || { echo "selftest: page behind --first and --proxy did not pass (exit $session_exit)"; status=1; }
+[ "$retry_exit" = 0 ] && grep -q "attempt 2: .*requested after" "$OUT/retry/navigation.log" || { echo "selftest: a lost first open was not recovered by retrying (exit $retry_exit)"; status=1; }
+[ "$no_session_exit" = 1 ] && [ "$(verdict "$OUT/no-session")" = error ] || { echo "selftest: page without a session was not reported as an error (exit $no_session_exit)"; status=1; }
+[ "$status" = 0 ] && echo "selftest: ok (pass detected, kill detected, first and proxy work, lost open recovered)"
 exit "$status"

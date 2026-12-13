@@ -48,13 +48,14 @@ Verdicts:
 ## Result file
 
 `<out>/results.json`, next to one screenshot per load (`<id>.png`), the WebKit termination log lines when there are any
-(`<id>.webkit-log.txt`), and `constrain.jsonl` when `--cpu` or `--mem` is set.
+(`<id>.webkit-log.txt`), `navigation.log` (every attempt to open a page in Safari), and `constrain.jsonl` when `--cpu`
+or `--mem` is set.
 
 ```json
 {
   "schema": 1,
   "testbed": {
-    "version": "0.1.0", "device": "iPad (5th generation)", "runtime": "iOS 16.4", "xcode": "Xcode 26.6",
+    "version": "0.1.1", "device": "iPad (5th generation)", "runtime": "iOS 16.4", "xcode": "Xcode 26.6",
     "orientation": "landscape", "limits": { "cpuFactor": null, "memMb": 300 }, "watchSeconds": 20
   },
   "ok": false,
@@ -69,13 +70,19 @@ Verdicts:
       "userAgent": "Mozilla/5.0 ... Version/16.4 Safari/605.1.15",
       "webkitTerminations": 8, "crashReports": [],
       "processes": [{ "kind": "WebContent", "pid": 123, "peakRssMb": 431, "cpuSec": 1.2, "goneBeforeEnd": true }],
+      "navigation": {
+        "attempts": [{ "attempt": 1, "freshSafari": true, "openurlStatus": 0, "openurlError": null, "goRequestedAfterMs": 1416 }],
+        "goRequested": true, "tookMs": 2630
+      },
       "durationMs": 21600
     }
   ]
 }
 ```
 
-`verdict` is `pass`, `killed` or `error`. For `--url` loads `pageLoads`, `drawn`, the stall fields and `viewport` are
+`verdict` is `pass`, `killed` or `error`. `navigation` says whether Safari ever requested the testbed's page and what
+`simctl openurl` returned on each attempt; with `--first` a top-level `setup` object holds the same for the setup page,
+plus `pageLoaded`. For `--url` loads `pageLoads`, `drawn`, the stall fields and `viewport` are
 `null`. `startupBusyMs` and `longestStallMs` are main-thread stalls measured by timer drift. `processes` are the
 simulator's WebKit processes as seen from the host. The page's text is never recorded.
 
@@ -88,7 +95,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # build your app into ./dist here
-      - uses: vanta-jack/ipad5-testbed@v0.1.0
+      - uses: vanta-jack/ipad5-testbed@v0.1.1
         with:
           dir: dist
           local-storage: |

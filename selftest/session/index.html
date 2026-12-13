@@ -1,0 +1,17 @@
+<!doctype html><meta name="viewport" content="width=device-width"><title>session</title>
+<body><h1>ipad5-testbed self-test: page behind a login</h1><p id="state">checking</p>
+<script>
+// /login#token=... signs in through the proxied backend; every other path only draws #signed-in with a session.
+var state = document.getElementById("state");
+function check() {
+  fetch("/api/me").then(function (r) {
+    state.textContent = r.ok ? "signed in" : "not signed in";
+    if (r.ok) state.id = "signed-in";
+  });
+}
+if (location.pathname === "/login") {
+  fetch("/api/login", { method: "POST", body: location.hash.replace("#token=", "") }).then(function (r) {
+    state.textContent = r.ok ? "login accepted" : "login refused";
+  });
+} else check();
+</script></body>

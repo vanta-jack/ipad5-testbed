@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm ci && npm run build          # whatever produces ./dist
 
-      - uses: vanta-jack/ipad5-testbed@v0.1.0
+      - uses: vanta-jack/ipad5-testbed@v0.1.1
         id: ipad5
         with:
           dir: dist

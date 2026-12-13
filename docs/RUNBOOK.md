@@ -44,6 +44,10 @@ Drive Safari in the Simulator window while the throttle runs.
   `ps -axo pid,command | grep constrain.mjs`, kill those exact pids, then run `--release`.
 - `--cpu` overshoots: 8 achieves about 6.8. The achieved factor is logged in `constrain.jsonl`.
 - `--mem` compares the host's `footprint` figure, which is not the iOS memory ledger.
+- Safari sometimes comes up on its start page with the address bar focused and ignores the URL it was asked to open,
+  mostly on a newly created device on a busy machine. The testbed waits for Safari to request its page and asks again
+  up to three more times; `navigation.log` and `navigation` in `results.json` show each attempt. A load that fails
+  with "Safari never requested the testbed page" is this, not the app.
 - A `--url` pass means only that WebKit logged no page-process termination. The testbed cannot tell whether the page drew.
 - With a backend that needs a session, a load can "pass" on a login page. Use `--ready` with a selector that only the
   real app has, and `--first` to open the login link.
