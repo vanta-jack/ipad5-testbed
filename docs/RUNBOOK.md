@@ -8,9 +8,9 @@
 The device is found by name, so nothing is stored in the checkout. Delete it with
 `xcrun simctl delete ipad5-testbed` to start over.
 
-Landscape needs the Simulator app: `simctl` cannot rotate a device, so the testbed clicks Device > Rotate Left through
-System Events. That needs a GUI session and Accessibility access for the calling terminal. Without it the run
-continues in portrait (768 px wide), prints a warning, and records `"orientation": "portrait"` in `results.json`.
+The device is rotated to landscape by posting `com.apple.backboardd.rawOrientation` inside the simulator, so no
+Simulator window is needed. If that fails the run continues in portrait (768 px wide), prints a warning, and records
+`"orientation": "portrait"` in `results.json`.
 
 ## Grading
 

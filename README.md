@@ -10,7 +10,7 @@ it was graded against ([examples/t3code](examples/t3code)), it did not reproduce
 
 ## Use
 
-Needs macOS on Apple Silicon with Xcode and Node 20 or newer. Developed on Xcode 26.6, macOS 26.6.2.
+Needs macOS on Apple Silicon with Xcode and Node 20 or newer.
 
     bin/setup                                   # once: iOS 16.4 runtime (about 7 GB) and the simulator device
     bin/selftest                                # proves a trivial page passes and a killed page is reported killed
@@ -111,7 +111,6 @@ All inputs and a fuller example are in [docs/github-actions.md](docs/github-acti
 
 ## Verification status
 
-`bin/setup` was run on the development machine with the iOS 16.4 runtime already installed, where it created and
-rotated a new device from nothing. Its runtime download step uses the same command that installed the runtime on that
-machine, but the script as a whole has not been run on a machine without the runtime. See the `selftest` workflow
-runs for whether it works on a clean GitHub-hosted runner.
+`bin/setup` and `bin/selftest` run from scratch on every push in the `selftest` workflow, on a GitHub-hosted
+`macos-15` runner (arm64, Xcode 16.4) that starts without the iOS 16.4 runtime. Check that workflow's latest run for
+the current state. Development was on Xcode 26.6, macOS 26.6.2.

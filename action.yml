@@ -73,12 +73,12 @@ runs:
         IN_OUT: ${{ inputs.out }}
       run: |
         args=()
-        lines() { while IFS= read -r line; do [ -n "$line" ] && args+=("$1" "$line"); done <<< "$2"; }
+        lines() { while IFS= read -r line; do if [ -n "$line" ]; then args+=("$1" "$line"); fi; done <<< "$2"; }
         lines --dir "$IN_DIR"; lines --url "$IN_URL"; lines --ls "$IN_LS"; lines --proxy "$IN_PROXY"
         for kv in "path=$IN_PATH" "first=$IN_FIRST" "ready=$IN_READY" "cpu=$IN_CPU" "mem=$IN_MEM"; do
-          [ -n "${kv#*=}" ] && args+=("--${kv%%=*}" "${kv#*=}")
+          if [ -n "${kv#*=}" ]; then args+=("--${kv%%=*}" "${kv#*=}"); fi
         done
-        [ "$IN_CLEAR" = true ] && args+=(--clear-storage)
-        [ "$IN_JSERR" = true ] && args+=(--fail-on-js-error)
+        if [ "$IN_CLEAR" = true ]; then args+=(--clear-storage); fi
+        if [ "$IN_JSERR" = true ]; then args+=(--fail-on-js-error); fi
         echo "results=$IN_OUT/results.json" >> "$GITHUB_OUTPUT"
         "$GITHUB_ACTION_PATH/bin/ipad5-test" "${args[@]}" --reps "$IN_REPS" --watch "$IN_WATCH" --out "$IN_OUT"
