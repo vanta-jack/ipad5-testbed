@@ -1,0 +1,84 @@
+name: ipad5-testbed
+description: Load a web app in Safari 16.4 on an iPad (5th generation) simulator and fail if the page is killed or does not draw.
+inputs:
+  dir:
+    description: Static build directories to serve and load, one per line.
+    default: ""
+  url:
+    description: URLs to load as they are, one per line. Not instrumented; only page-process kills are detected.
+    default: ""
+  path:
+    description: Start path for dir targets.
+    default: ""
+  local-storage:
+    description: localStorage entries to set before the first load, one key=value per line (dir targets only).
+    default: ""
+  proxy:
+    description: Backend forwards, one /prefix=http://host:port per line (dir targets only).
+    default: ""
+  first:
+    description: Path opened once before the first load, such as a login link (dir targets only).
+    default: ""
+  ready:
+    description: CSS selector that must match for a load to count as drawn (dir targets only).
+    default: ""
+  reps:
+    description: Loads per target.
+    default: "1"
+  watch:
+    description: Seconds each load must stay alive.
+    default: "20"
+  cpu:
+    description: CPU throttle factor for the simulator's WebKit processes.
+    default: ""
+  mem:
+    description: Kill a page process above this memory footprint, in MB.
+    default: ""
+  clear-storage:
+    description: Set to true to empty localStorage and sessionStorage before every load.
+    default: "false"
+  fail-on-js-error:
+    description: Set to true to fail a load on an uncaught JavaScript error.
+    default: "false"
+  out:
+    description: Directory for results.json, screenshots and logs.
+    default: ${{ runner.temp }}/ipad5-testbed
+outputs:
+  results:
+    description: Path of results.json.
+    value: ${{ steps.run.outputs.results }}
+runs:
+  using: composite
+  steps:
+    - name: Install the iOS 16.4 simulator and create the device
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/bin/setup"'
+    - name: Load in the iPad 5th generation simulator
+      id: run
+      shell: bash
+      env:
+        IN_DIR: ${{ inputs.dir }}
+        IN_URL: ${{ inputs.url }}
+        IN_LS: ${{ inputs.local-storage }}
+        IN_PROXY: ${{ inputs.proxy }}
+        IN_PATH: ${{ inputs.path }}
+        IN_FIRST: ${{ inputs.first }}
+        IN_READY: ${{ inputs.ready }}
+        IN_REPS: ${{ inputs.reps }}
+        IN_WATCH: ${{ inputs.watch }}
+        IN_CPU: ${{ inputs.cpu }}
+        IN_MEM: ${{ inputs.mem }}
+        IN_CLEAR: ${{ inputs.clear-storage }}
+        IN_JSERR: ${{ inputs.fail-on-js-error }}
+        IN_OUT: ${{ inputs.out }}
+      run: |
+        args=()
+        lines() { while IFS= read -r line; do [ -n "$line" ] && args+=("$1" "$line"); done <<< "$2"; }
+        lines --dir "$IN_DIR"; lines --url "$IN_URL"; lines --ls "$IN_LS"; lines --proxy "$IN_PROXY"
+        for kv in "path=$IN_PATH" "first=$IN_FIRST" "ready=$IN_READY" "cpu=$IN_CPU" "mem=$IN_MEM"; do
+          [ -n "${kv#*=}" ] && args+=("--${kv%%=*}" "${kv#*=}")
+        done
+        [ "$IN_CLEAR" = true ] && args+=(--clear-storage)
+        [ "$IN_JSERR" = true ] && args+=(--fail-on-js-error)
+        echo "results=$IN_OUT/results.json" >> "$GITHUB_OUTPUT"
+        "$GITHUB_ACTION_PATH/bin/ipad5-test" "${args[@]}" --reps "$IN_REPS" --watch "$IN_WATCH" --out "$IN_OUT"

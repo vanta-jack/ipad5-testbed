@@ -1,0 +1,51 @@
+# Runbook
+
+## Setup
+
+    bin/setup        # installs the iOS 16.4 runtime if missing, creates and boots the "ipad5-testbed" device
+    bin/selftest     # trivial page must pass; memory-hog page under --mem 300 must be reported killed
+
+The device is found by name, so nothing is stored in the checkout. Delete it with
+`xcrun simctl delete ipad5-testbed` to start over.
+
+Landscape needs the Simulator app: `simctl` cannot rotate a device, so the testbed clicks Device > Rotate Left through
+System Events. That needs a GUI session and Accessibility access for the calling terminal. Without it the run
+continues in portrait (768 px wide), prints a warning, and records `"orientation": "portrait"` in `results.json`.
+
+## Grading
+
+    bin/ipad5-test --dir build-a --dir build-b --ls some_key=value --reps 2
+    bin/ipad5-test --dir build --proxy /api=http://127.0.0.1:8080 --proxy /ws=http://127.0.0.1:8080
+    bin/ipad5-test --dir build --cpu 6            # slow CPU
+    bin/ipad5-test --dir build --mem 300          # low memory ceiling
+
+Each load: Safari is quit and its restored tabs removed, the page is opened, the simulator's WebKit processes are
+sampled for the watch window, then a screenshot and the WebKit termination log lines are taken.
+Cookies, IndexedDB and service workers persist between loads; localStorage does too unless `--clear-storage` is set.
+
+## CPU calibration
+
+    bin/calibrate 1 4 6 8
+
+Prints, per factor, a fixed JS and DOM workload (`lib/bench.html`) and a one-iteration Speedometer 2.1 score
+(fetched from browserbench.org through the testbed origin). Run Speedometer 2.1 on the physical iPad and choose the
+factor whose score matches. Numbers measured so far are in [COVERAGE.md](COVERAGE.md).
+
+## Manual use
+
+    node lib/constrain.mjs --udid "$(bin/setup)" --cpu 6      # Ctrl-C to stop
+    node lib/constrain.mjs --udid "$(bin/setup)" --release
+
+Drive Safari in the Simulator window while the throttle runs.
+
+## Traps
+
+- A throttle that is not stopped keeps throttling and corrupts every later measurement. Find it with
+  `ps -axo pid,command | grep constrain.mjs`, kill those exact pids, then run `--release`.
+- `--cpu` overshoots: 8 achieves about 6.8. The achieved factor is logged in `constrain.jsonl`.
+- `--mem` compares the host's `footprint` figure, which is not the iOS memory ledger.
+- A `--url` pass means only that WebKit logged no page-process termination. The testbed cannot tell whether the page drew.
+- With a backend that needs a session, a load can "pass" on a login page. Use `--ready` with a selector that only the
+  real app has, and `--first` to open the login link.
+- `navigator.hardwareConcurrency` is 8 in the simulator and 4 on the device.
+- Other booted simulators are not touched, but they compete for CPU.

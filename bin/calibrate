@@ -1,0 +1,10 @@
+#!/bin/bash
+# Prints the fixed bench and a one-iteration Speedometer 2.1 score under each CPU factor, to pick the --cpu
+# value that matches numbers measured on the physical iPad.   usage: bin/calibrate [factor ...]   (default 1 4 6 8)
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+for f in ${@:-1 4 6 8}; do
+  cpu=(); [ "$f" != 1 ] && cpu=(--cpu "$f")
+  for mode in bench speedometer; do
+    "$ROOT/bin/ipad5-test" "--$mode" ${cpu[@]+"${cpu[@]}"} --out "$ROOT/runs/calibrate/$f-$mode" | sed -n "1s/^/cpu=$f /p"
+  done
+done

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Proves the grader on this machine: a trivial page must pass and a page killed by the memory ceiling must be reported killed.
+#   usage: bin/selftest [out dir]
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:-$ROOT/runs/selftest}"
+verdict() { node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1]+"/results.json")).loads[0].verdict)' "$1" 2>/dev/null; }
+
+"$ROOT/bin/ipad5-test" --dir "$ROOT/selftest/ok" --ready "#ok" --watch 10 --out "$OUT/ok"; ok_exit=$?
+"$ROOT/bin/ipad5-test" --dir "$ROOT/selftest/hog" --mem 300 --watch 20 --out "$OUT/hog"; hog_exit=$?
+
+status=0
+[ "$ok_exit" = 0 ] && [ "$(verdict "$OUT/ok")" = pass ] || { echo "selftest: trivial page did not pass (exit $ok_exit)"; status=1; }
+[ "$hog_exit" = 1 ] && [ "$(verdict "$OUT/hog")" = killed ] || { echo "selftest: killed page was not reported killed (exit $hog_exit)"; status=1; }
+[ "$status" = 0 ] && echo "selftest: ok (pass detected, kill detected)"
+exit "$status"

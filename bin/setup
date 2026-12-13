@@ -1,0 +1,5 @@
+#!/bin/bash
+# Installs the iOS 16.4 simulator runtime (about 7 GB, once) and creates and boots the "ipad5-testbed" device. Idempotent.
+set -euo pipefail
+xcrun simctl list runtimes | grep -q "iOS 16.4" || xcodebuild -downloadPlatform iOS -buildVersion 16.4
+exec node "$(cd "$(dirname "$0")/.." && pwd)/lib/run.mjs" --ensure-device

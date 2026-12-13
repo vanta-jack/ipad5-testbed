@@ -1,0 +1,28 @@
+name: selftest
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  selftest:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version && bin/setup
+      - run: bin/selftest "$RUNNER_TEMP/selftest"
+      - name: The action passes a trivial page
+        uses: ./
+        with:
+          dir: selftest/ok
+          ready: "#ok"
+          watch: "10"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest
+          path: |
+            ${{ runner.temp }}/selftest
+            ${{ runner.temp }}/ipad5-testbed

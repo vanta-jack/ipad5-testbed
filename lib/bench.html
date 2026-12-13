@@ -1,0 +1,21 @@
+<!doctype html><meta name="viewport" content="width=device-width"><title>ipad5-testbed bench</title>
+<body style="font:16px -apple-system;padding:16px"><pre id="out">running…</pre><div id="work" style="height:200px;overflow:hidden"></div>
+<script>
+// Fixed workload; same file runs on the real iPad and on the testbed. Lower is faster.
+function js() { var t = performance.now(), a = [], i, s = 0;
+  for (i = 0; i < 300000; i++) a.push({ k: (i * 2654435761) % 1000003, v: "x" + i });
+  a.sort(function (x, y) { return x.k - y.k; });
+  for (i = 0; i < a.length; i++) s += a[i].v.length + JSON.stringify(a[i]).length;
+  return performance.now() - t; }
+function dom() { var t = performance.now(), w = document.getElementById("work"), i, r;
+  for (r = 0; r < 20; r++) { w.textContent = "";
+    for (i = 0; i < 1500; i++) { var d = document.createElement("div"); d.style.cssText = "display:inline-block;padding:2px;border:1px solid #ccc"; d.textContent = "row " + i; w.appendChild(d); }
+    void w.offsetHeight; }
+  return performance.now() - t; }
+function med(f) { var x = [f(), f(), f(), f(), f()].sort(function (a, b) { return a - b; }); return Math.round(x[2]); }
+setTimeout(function () {
+  var r = { phase: "bench", jsMs: med(js), domMs: med(dom), relColor: CSS.supports("color", "oklch(from white l c h / 1)"), backdrop: CSS.supports("-webkit-backdrop-filter", "blur(1px)"), vvh: window.visualViewport && visualViewport.height, hc: navigator.hardwareConcurrency, vw: innerWidth, vh: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent };
+  document.getElementById("out").textContent = JSON.stringify(r, null, 1);
+  try { navigator.sendBeacon("/__t/beat", JSON.stringify(r)); } catch (e) {}
+}, 500);
+</script>

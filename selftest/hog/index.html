@@ -1,0 +1,13 @@
+<!doctype html><meta name="viewport" content="width=device-width"><title>hog</title>
+<body><h1>ipad5-testbed self-test: memory hog</h1><pre id="n"></pre>
+<script>
+// Touches 32 MB every 100 ms so the --mem ceiling in bin/selftest must kill this page.
+var keep = [];
+setTimeout(function grow() {
+  var a = new Uint8Array(32 * 1024 * 1024);
+  for (var i = 0; i < a.length; i += 4096) a[i] = 1;
+  keep.push(a);
+  document.getElementById("n").textContent = keep.length * 32 + " MB";
+  if (keep.length < 60) setTimeout(grow, 100);
+}, 1500);
+</script></body>
