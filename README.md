@@ -24,7 +24,7 @@ Needs macOS on Apple Silicon with Xcode and Node 20 or newer.
 | `--path <path>` | Start path for `--dir` targets. Default `/`. Dir only. |
 | `--ls <key=value>` | localStorage entry set before the page's first byte loads. Repeatable. Dir only. |
 | `--clear-storage` | Empty localStorage and sessionStorage before every load. Dir only. |
-| `--first <path>` | Path opened once before the first load, for a login or pairing link. Dir only. |
+| `--first <path>` | Path opened once before the first load, for a login or pairing link. With `--ready`, the run waits up to 60 s for that selector after opening it. Dir only. |
 | `--proxy </prefix=http://host:port>` | Forward a path prefix, WebSocket upgrades included, to a backend. Repeatable. Dir only. |
 | `--ready <css selector>` | The load counts as drawn once this matches. Default: document loaded with a non-empty body. Dir only. |
 | `--reps <n>` | Loads per target. Default 1. |
@@ -82,7 +82,7 @@ or `--mem` is set.
 
 `verdict` is `pass`, `killed` or `error`. `navigation` says whether Safari ever requested the testbed's page and what
 `simctl openurl` returned on each attempt; with `--first` a top-level `setup` object holds the same for the setup page,
-plus `pageLoaded`. For `--url` loads `pageLoads`, `drawn`, the stall fields and `viewport` are
+plus `pageLoaded` and, with `--ready`, `ready`. For `--url` loads `pageLoads`, `drawn`, the stall fields and `viewport` are
 `null`. `startupBusyMs` and `longestStallMs` are main-thread stalls measured by timer drift. `processes` are the
 simulator's WebKit processes as seen from the host. The page's text is never recorded.
 
