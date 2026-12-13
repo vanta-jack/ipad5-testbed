@@ -24,6 +24,7 @@ jobs:
       - name: The run was in landscape at 1024 px
         run: |
           node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));const v=r.loads[0].viewport;console.log(r.testbed.orientation,JSON.stringify(v));process.exit(r.testbed.orientation==="landscape"&&v.width===1024?0:1)' "$RUNNER_TEMP/ipad5-testbed/results.json"
+          sips -g pixelWidth -g pixelHeight "$RUNNER_TEMP/ipad5-testbed/01-ok-rep1.png"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -9,8 +9,8 @@ The device is found by name, so nothing is stored in the checkout. Delete it wit
 `xcrun simctl delete ipad5-testbed` to start over.
 
 The device is rotated to landscape by posting `com.apple.backboardd.rawOrientation` inside the simulator, so no
-Simulator window is needed. If that fails the run continues in portrait (768 px wide), prints a warning, and records
-`"orientation": "portrait"` in `results.json`.
+Simulator window is needed. `results.json` records the orientation the page saw (`testbed.orientation`, and
+`viewport` per load); a portrait run (768 px wide) prints a warning.
 
 ## Grading
 
